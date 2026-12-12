@@ -36,6 +36,7 @@ export {
 } from "./protocol.ts";
 export { paginateCursor } from "./pagination.ts";
 export * as Retry from "./retry.ts";
+export * as Webhooks from "./webhooks.ts";
 export * from "./services/messaging.ts";
 // The service-local typed error classes shadow the same-named shared ones
 // from ./errors.ts -- the Messaging API's operations raise the service-local

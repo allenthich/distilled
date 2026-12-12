@@ -134,6 +134,22 @@ Lists that answer a `next` token are paginated (`getFollowers`,
 `.pages(input)` streams each response and `.items(input)` the entries,
 passing `next` back as `start` until it is absent.
 
+## Webhooks
+
+`Line.Webhooks.verifySignature` checks a delivery's `x-line-signature`: the
+base64 HMAC-SHA256 of the raw body, keyed by the channel secret
+([Verify webhook signature](https://developers.line.biz/en/docs/messaging-api/verify-webhook-signature/)).
+Pass the body exactly as received, before any JSON parsing. It fails with
+`LineWebhookSignatureError` when the header is missing or does not match.
+
+```ts
+yield* Line.Webhooks.verifySignature({
+  payload: yield* request.text, // or the body's bytes
+  signature: request.headers.get("x-line-signature"),
+  secret: Redacted.make(channelSecret),
+});
+```
+
 ## Errors
 
 The Messaging API answers a failed call with `{ message, details? }`, the

@@ -58,3 +58,13 @@ export class LineParseError
  */
 export const LineServiceErrors = API_ERRORS;
 export type LineServiceError = InstanceType<(typeof LineServiceErrors)[number]>;
+
+/** A webhook delivery whose `x-line-signature` doesn't match the channel secret. */
+export class LineWebhookSignatureError
+  extends /*@__PURE__*/ Schema.TaggedError<LineWebhookSignatureError>()(
+    "LineWebhookSignatureError",
+    {
+      message: Schema.String,
+      cause: /*@__PURE__*/ Schema.optional(Schema.Unknown),
+    },
+  ).pipe(Category.withAuthError) {}
