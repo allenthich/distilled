@@ -1,0 +1,58 @@
+{
+  "description": "Distinguish LINE's monthly message quota 429 from transient rate-limit throttling. LINE answers 429 for both \"The API rate limit has been exceeded\" (retryable) and \"You have reached your monthly limit.\" (hard quota; https://developers.line.biz/en/reference/messaging-api/#error-messages, https://developers.line.biz/en/docs/messaging-api/retrying-api-request/). Without this shape, every 429 falls through to core's `TooManyRequests` (`ThrottlingError`), causing `Retry.throttling` to retry indefinitely against an exhausted monthly quota. `smithy.api#httpError` is intentionally omitted so codegen does not attach `ThrottlingError`; `distilled.errors#categories` marks it `QuotaError` (non-retryable). Attached only to the four quota-consuming send operations (`PushMessage`, `Multicast`, `Narrowcast`, `Broadcast`).",
+  "patches": [
+    {
+      "op": "add",
+      "path": "/shapes/com.line.messaging#MonthlyLimitExceeded",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String"
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "smithy.api#documentation": "The channel has reached its monthly message limit (HTTP 429 `You have reached your monthly limit.`). Not retryable; see https://developers.line.biz/en/reference/messaging-api/#error-messages",
+          "distilled.errors#categories": ["QuotaError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "status": 429,
+              "body": {
+                "/message": "You have reached your monthly limit."
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.line.messaging#PushMessage/errors/-",
+      "value": {
+        "target": "com.line.messaging#MonthlyLimitExceeded"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.line.messaging#Multicast/errors/-",
+      "value": {
+        "target": "com.line.messaging#MonthlyLimitExceeded"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.line.messaging#Narrowcast/errors/-",
+      "value": {
+        "target": "com.line.messaging#MonthlyLimitExceeded"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.line.messaging#Broadcast/errors/-",
+      "value": {
+        "target": "com.line.messaging#MonthlyLimitExceeded"
+      }
+    }
+  ]
+}

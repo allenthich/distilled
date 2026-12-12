@@ -76,6 +76,22 @@ export class Forbidden
   declare readonly body?: ErrorResponse | string;
 }
 
+/** The channel has reached its monthly message limit (HTTP 429 `You have reached your monthly limit.`). Not retryable; see https://developers.line.biz/en/reference/messaging-api/#error-messages */
+export class MonthlyLimitExceeded
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ S.TaggedError<MonthlyLimitExceeded>()("MonthlyLimitExceeded", {
+      message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(4, __c0, 4)), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+    }).pipe(C.withQuotaError),
+    [{ status: 429, body: { "/message": "You have reached your monthly limit." } }],
+  )
+{
+  declare readonly body?: ErrorResponse | string;
+}
+
 export class NotFound
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<NotFound>()("NotFound", {
@@ -2200,7 +2216,7 @@ export interface ErrorResponse {
   /** Array of sent messages. */
   sentMessages?: ErrorResponseSentMessagesList | undefined;
 }
-export type BroadcastError = BadRequest | Forbidden | Conflict | LineOpError;
+export type BroadcastError = BadRequest | Forbidden | Conflict | MonthlyLimitExceeded | LineOpError;
 /** Sends a message to multiple users at any time. */
 export const broadcast: API.OperationMethod<
   BroadcastRequest,
@@ -2208,9 +2224,9 @@ export const broadcast: API.OperationMethod<
   BroadcastError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(400, __c50, 0) as any as S.Schema<BroadcastRequest>,
-  output: __S(416, __c52, 0) as any as S.Schema<BroadcastResponse2>,
-  errors: [BadRequest, Forbidden, Conflict],
+  input: __S(496, __c62, 0) as any as S.Schema<BroadcastRequest>,
+  output: __S(512, __c64, 0) as any as S.Schema<BroadcastResponse2>,
+  errors: [BadRequest, Forbidden, Conflict, MonthlyLimitExceeded],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
   retry: Retry.Retry,
@@ -2226,8 +2242,8 @@ export const cancelDefaultRichMenu: API.OperationMethod<
   CancelDefaultRichMenuError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(504, __c63, 0) as any as S.Schema<CancelDefaultRichMenuRequest>,
-  output: __S(512, __c64, 0) as any as S.Schema<CancelDefaultRichMenuResponse>,
+  input: __S(616, __c77, 0) as any as S.Schema<CancelDefaultRichMenuRequest>,
+  output: __S(624, __c78, 0) as any as S.Schema<CancelDefaultRichMenuResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2244,8 +2260,8 @@ export const closeCoupon: API.OperationMethod<
   CloseCouponError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(616, __c77, 0) as any as S.Schema<CloseCouponRequest>,
-  output: __S(512, __c64, 0) as any as S.Schema<CloseCouponResponse>,
+  input: __S(712, __c89, 0) as any as S.Schema<CloseCouponRequest>,
+  output: __S(624, __c78, 0) as any as S.Schema<CloseCouponResponse>,
   errors: [BadRequest, NotFound],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2262,8 +2278,8 @@ export const createCoupon: API.OperationMethod<
   CreateCouponError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(704, __c88, 0) as any as S.Schema<CreateCouponRequest>,
-  output: __S(705, __c88, 1) as any as S.Schema<CouponCreateResponse>,
+  input: __S(728, __c91, 0) as any as S.Schema<CreateCouponRequest>,
+  output: __S(729, __c91, 1) as any as S.Schema<CouponCreateResponse>,
   errors: [BadRequest],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2280,8 +2296,8 @@ export const createRichMenu: API.OperationMethod<
   CreateRichMenuError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(712, __c89, 0) as any as S.Schema<CreateRichMenuRequest>,
-  output: __S(720, __c90, 0) as any as S.Schema<RichMenuIdResponse>,
+  input: __S(8, __c1, 0) as any as S.Schema<CreateRichMenuRequest>,
+  output: __S(16, __c2, 0) as any as S.Schema<RichMenuIdResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2298,8 +2314,8 @@ export const createRichMenuAlias: API.OperationMethod<
   CreateRichMenuAliasError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(8, __c1, 0) as any as S.Schema<CreateRichMenuAliasRequest>,
-  output: __S(512, __c64, 0) as any as S.Schema<CreateRichMenuAliasResponse>,
+  input: __S(32, __c4, 0) as any as S.Schema<CreateRichMenuAliasRequest>,
+  output: __S(624, __c78, 0) as any as S.Schema<CreateRichMenuAliasResponse>,
   errors: [BadRequest],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2316,8 +2332,8 @@ export const deleteRichMenu: API.OperationMethod<
   DeleteRichMenuError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(16, __c2, 0) as any as S.Schema<DeleteRichMenuRequest>,
-  output: __S(512, __c64, 0) as any as S.Schema<DeleteRichMenuResponse>,
+  input: __S(40, __c5, 0) as any as S.Schema<DeleteRichMenuRequest>,
+  output: __S(624, __c78, 0) as any as S.Schema<DeleteRichMenuResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2334,8 +2350,8 @@ export const deleteRichMenuAlias: API.OperationMethod<
   DeleteRichMenuAliasError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(24, __c3, 0) as any as S.Schema<DeleteRichMenuAliasRequest>,
-  output: __S(512, __c64, 0) as any as S.Schema<DeleteRichMenuAliasResponse>,
+  input: __S(48, __c6, 0) as any as S.Schema<DeleteRichMenuAliasRequest>,
+  output: __S(624, __c78, 0) as any as S.Schema<DeleteRichMenuAliasResponse>,
   errors: [BadRequest],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2354,8 +2370,8 @@ export const getAggregationUnitNameList: API.PaginatedOperationMethod<
   string
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(32, __c4, 0) as any as S.Schema<GetAggregationUnitNameListRequest>,
-    output: __S(33, __c4, 1) as any as S.Schema<GetAggregationUnitNameListResponse>,
+    input: __S(56, __c7, 0) as any as S.Schema<GetAggregationUnitNameListRequest>,
+    output: __S(57, __c7, 1) as any as S.Schema<GetAggregationUnitNameListResponse>,
     errors: [],
     serviceErrors: LineServiceErrors,
     protocol: LineProtocol,
@@ -2381,8 +2397,8 @@ export const getAggregationUnitUsage: API.OperationMethod<
   GetAggregationUnitUsageError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(48, __c6, 0) as any as S.Schema<GetAggregationUnitUsageRequest>,
-  output: __S(49, __c6, 1) as any as S.Schema<GetAggregationUnitUsageResponse>,
+  input: __S(72, __c9, 0) as any as S.Schema<GetAggregationUnitUsageRequest>,
+  output: __S(73, __c9, 1) as any as S.Schema<GetAggregationUnitUsageResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2399,8 +2415,8 @@ export const getBotInfo: API.OperationMethod<
   GetBotInfoError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(56, __c7, 0) as any as S.Schema<GetBotInfoRequest>,
-  output: __S(57, __c7, 1) as any as S.Schema<BotInfoResponse>,
+  input: __S(80, __c10, 0) as any as S.Schema<GetBotInfoRequest>,
+  output: __S(81, __c10, 1) as any as S.Schema<BotInfoResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2417,8 +2433,8 @@ export const getCouponDetail: API.OperationMethod<
   GetCouponDetailError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(64, __c8, 0) as any as S.Schema<GetCouponDetailRequest>,
-  output: __S(65, __c8, 1) as any as S.Schema<CouponResponse>,
+  input: __S(88, __c11, 0) as any as S.Schema<GetCouponDetailRequest>,
+  output: __S(89, __c11, 1) as any as S.Schema<CouponResponse>,
   errors: [BadRequest, NotFound],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2435,8 +2451,8 @@ export const getDefaultRichMenuId: API.OperationMethod<
   GetDefaultRichMenuIdError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(72, __c9, 0) as any as S.Schema<GetDefaultRichMenuIdRequest>,
-  output: __S(720, __c90, 0) as any as S.Schema<RichMenuIdResponse>,
+  input: __S(96, __c12, 0) as any as S.Schema<GetDefaultRichMenuIdRequest>,
+  output: __S(16, __c2, 0) as any as S.Schema<RichMenuIdResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2455,8 +2471,8 @@ export const getFollowers: API.PaginatedOperationMethod<
   string
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(80, __c10, 0) as any as S.Schema<GetFollowersRequest>,
-    output: __S(88, __c11, 0) as any as S.Schema<GetFollowersResponse>,
+    input: __S(104, __c13, 0) as any as S.Schema<GetFollowersRequest>,
+    output: __S(112, __c14, 0) as any as S.Schema<GetFollowersResponse>,
     errors: [],
     serviceErrors: LineServiceErrors,
     protocol: LineProtocol,
@@ -2482,8 +2498,8 @@ export const getGroupMemberCount: API.OperationMethod<
   GetGroupMemberCountError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(96, __c12, 0) as any as S.Schema<GetGroupMemberCountRequest>,
-  output: __S(104, __c13, 0) as any as S.Schema<GroupMemberCountResponse>,
+  input: __S(120, __c15, 0) as any as S.Schema<GetGroupMemberCountRequest>,
+  output: __S(128, __c16, 0) as any as S.Schema<GroupMemberCountResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2500,8 +2516,8 @@ export const getGroupMemberProfile: API.OperationMethod<
   GetGroupMemberProfileError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(112, __c14, 0) as any as S.Schema<GetGroupMemberProfileRequest>,
-  output: __S(120, __c15, 0) as any as S.Schema<GroupUserProfileResponse>,
+  input: __S(136, __c17, 0) as any as S.Schema<GetGroupMemberProfileRequest>,
+  output: __S(144, __c18, 0) as any as S.Schema<GroupUserProfileResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2520,8 +2536,8 @@ export const getGroupMembersIds: API.PaginatedOperationMethod<
   string
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(128, __c16, 0) as any as S.Schema<GetGroupMembersIdsRequest>,
-    output: __S(136, __c17, 0) as any as S.Schema<MembersIdsResponse>,
+    input: __S(152, __c19, 0) as any as S.Schema<GetGroupMembersIdsRequest>,
+    output: __S(160, __c20, 0) as any as S.Schema<MembersIdsResponse>,
     errors: [],
     serviceErrors: LineServiceErrors,
     protocol: LineProtocol,
@@ -2546,8 +2562,8 @@ export const getGroupSummary: API.OperationMethod<
   GetGroupSummaryError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(144, __c18, 0) as any as S.Schema<GetGroupSummaryRequest>,
-  output: __S(145, __c18, 1) as any as S.Schema<GroupSummaryResponse>,
+  input: __S(168, __c21, 0) as any as S.Schema<GetGroupSummaryRequest>,
+  output: __S(169, __c21, 1) as any as S.Schema<GroupSummaryResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2566,8 +2582,8 @@ export const getJoinedMembershipUsers: API.PaginatedOperationMethod<
   string
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(152, __c19, 0) as any as S.Schema<GetJoinedMembershipUsersRequest>,
-    output: __S(88, __c11, 0) as any as S.Schema<GetJoinedMembershipUsersResponse>,
+    input: __S(176, __c22, 0) as any as S.Schema<GetJoinedMembershipUsersRequest>,
+    output: __S(112, __c14, 0) as any as S.Schema<GetJoinedMembershipUsersResponse>,
     errors: [BadRequest, NotFound],
     serviceErrors: LineServiceErrors,
     protocol: LineProtocol,
@@ -2593,8 +2609,8 @@ export const getMembershipList: API.OperationMethod<
   GetMembershipListError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(160, __c20, 0) as any as S.Schema<GetMembershipListRequest>,
-  output: __S(163, __c20, 3) as any as S.Schema<MembershipListResponse>,
+  input: __S(184, __c23, 0) as any as S.Schema<GetMembershipListRequest>,
+  output: __S(187, __c23, 3) as any as S.Schema<MembershipListResponse>,
   errors: [NotFound],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2611,8 +2627,8 @@ export const getMembershipSubscription: API.OperationMethod<
   GetMembershipSubscriptionError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(168, __c21, 0) as any as S.Schema<GetMembershipSubscriptionRequest>,
-  output: __S(173, __c21, 5) as any as S.Schema<GetMembershipSubscriptionResponse>,
+  input: __S(192, __c24, 0) as any as S.Schema<GetMembershipSubscriptionRequest>,
+  output: __S(197, __c24, 5) as any as S.Schema<GetMembershipSubscriptionResponse>,
   errors: [BadRequest, NotFound],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2629,8 +2645,8 @@ export const getMessageContent: API.OperationMethod<
   GetMessageContentError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(176, __c22, 0) as any as S.Schema<GetMessageContentRequest>,
-  output: __S(184, __c23, 0) as any as S.Schema<GetMessageContentResponse>,
+  input: __S(200, __c25, 0) as any as S.Schema<GetMessageContentRequest>,
+  output: __S(208, __c26, 0) as any as S.Schema<GetMessageContentResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2647,8 +2663,8 @@ export const getMessageContentPreview: API.OperationMethod<
   GetMessageContentPreviewError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(192, __c24, 0) as any as S.Schema<GetMessageContentPreviewRequest>,
-  output: __S(184, __c23, 0) as any as S.Schema<GetMessageContentPreviewResponse>,
+  input: __S(216, __c27, 0) as any as S.Schema<GetMessageContentPreviewRequest>,
+  output: __S(208, __c26, 0) as any as S.Schema<GetMessageContentPreviewResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2665,8 +2681,8 @@ export const getMessageContentTranscodingByMessageId: API.OperationMethod<
   GetMessageContentTranscodingByMessageIdError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(200, __c25, 0) as any as S.Schema<GetMessageContentTranscodingByMessageIdRequest>,
-  output: __S(201, __c25, 1) as any as S.Schema<GetMessageContentTranscodingResponse>,
+  input: __S(224, __c28, 0) as any as S.Schema<GetMessageContentTranscodingByMessageIdRequest>,
+  output: __S(225, __c28, 1) as any as S.Schema<GetMessageContentTranscodingResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2683,8 +2699,8 @@ export const getMessageQuota: API.OperationMethod<
   GetMessageQuotaError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(208, __c26, 0) as any as S.Schema<GetMessageQuotaRequest>,
-  output: __S(209, __c26, 1) as any as S.Schema<MessageQuotaResponse>,
+  input: __S(232, __c29, 0) as any as S.Schema<GetMessageQuotaRequest>,
+  output: __S(233, __c29, 1) as any as S.Schema<MessageQuotaResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2701,8 +2717,8 @@ export const getMessageQuotaConsumption: API.OperationMethod<
   GetMessageQuotaConsumptionError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(216, __c27, 0) as any as S.Schema<GetMessageQuotaConsumptionRequest>,
-  output: __S(217, __c27, 1) as any as S.Schema<QuotaConsumptionResponse>,
+  input: __S(240, __c30, 0) as any as S.Schema<GetMessageQuotaConsumptionRequest>,
+  output: __S(241, __c30, 1) as any as S.Schema<QuotaConsumptionResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2719,8 +2735,8 @@ export const getNarrowcastProgress: API.OperationMethod<
   GetNarrowcastProgressError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(224, __c28, 0) as any as S.Schema<GetNarrowcastProgressRequest>,
-  output: __S(225, __c28, 1) as any as S.Schema<NarrowcastProgressResponse>,
+  input: __S(248, __c31, 0) as any as S.Schema<GetNarrowcastProgressRequest>,
+  output: __S(249, __c31, 1) as any as S.Schema<NarrowcastProgressResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2737,8 +2753,8 @@ export const getNumberOfSentBroadcastMessages: API.OperationMethod<
   GetNumberOfSentBroadcastMessagesError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(232, __c29, 0) as any as S.Schema<GetNumberOfSentBroadcastMessagesRequest>,
-  output: __S(240, __c30, 0) as any as S.Schema<NumberOfMessagesResponse>,
+  input: __S(256, __c32, 0) as any as S.Schema<GetNumberOfSentBroadcastMessagesRequest>,
+  output: __S(264, __c33, 0) as any as S.Schema<NumberOfMessagesResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2755,8 +2771,8 @@ export const getNumberOfSentMulticastMessages: API.OperationMethod<
   GetNumberOfSentMulticastMessagesError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(248, __c31, 0) as any as S.Schema<GetNumberOfSentMulticastMessagesRequest>,
-  output: __S(240, __c30, 0) as any as S.Schema<NumberOfMessagesResponse>,
+  input: __S(272, __c34, 0) as any as S.Schema<GetNumberOfSentMulticastMessagesRequest>,
+  output: __S(264, __c33, 0) as any as S.Schema<NumberOfMessagesResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2773,8 +2789,8 @@ export const getNumberOfSentPushMessages: API.OperationMethod<
   GetNumberOfSentPushMessagesError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(256, __c32, 0) as any as S.Schema<GetNumberOfSentPushMessagesRequest>,
-  output: __S(240, __c30, 0) as any as S.Schema<NumberOfMessagesResponse>,
+  input: __S(280, __c35, 0) as any as S.Schema<GetNumberOfSentPushMessagesRequest>,
+  output: __S(264, __c33, 0) as any as S.Schema<NumberOfMessagesResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2791,8 +2807,8 @@ export const getNumberOfSentReplyMessages: API.OperationMethod<
   GetNumberOfSentReplyMessagesError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(264, __c33, 0) as any as S.Schema<GetNumberOfSentReplyMessagesRequest>,
-  output: __S(240, __c30, 0) as any as S.Schema<NumberOfMessagesResponse>,
+  input: __S(288, __c36, 0) as any as S.Schema<GetNumberOfSentReplyMessagesRequest>,
+  output: __S(264, __c33, 0) as any as S.Schema<NumberOfMessagesResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2809,8 +2825,8 @@ export const getPNPMessageStatistics: API.OperationMethod<
   GetPNPMessageStatisticsError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(272, __c34, 0) as any as S.Schema<GetPNPMessageStatisticsRequest>,
-  output: __S(240, __c30, 0) as any as S.Schema<NumberOfMessagesResponse>,
+  input: __S(296, __c37, 0) as any as S.Schema<GetPNPMessageStatisticsRequest>,
+  output: __S(264, __c33, 0) as any as S.Schema<NumberOfMessagesResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2827,8 +2843,8 @@ export const getPNPTemplatedMessageStatistics: API.OperationMethod<
   GetPNPTemplatedMessageStatisticsError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(280, __c35, 0) as any as S.Schema<GetPNPTemplatedMessageStatisticsRequest>,
-  output: __S(240, __c30, 0) as any as S.Schema<NumberOfMessagesResponse>,
+  input: __S(304, __c38, 0) as any as S.Schema<GetPNPTemplatedMessageStatisticsRequest>,
+  output: __S(264, __c33, 0) as any as S.Schema<NumberOfMessagesResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2845,8 +2861,8 @@ export const getProfile: API.OperationMethod<
   GetProfileError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(288, __c36, 0) as any as S.Schema<GetProfileRequest>,
-  output: __S(289, __c36, 1) as any as S.Schema<UserProfileResponse>,
+  input: __S(312, __c39, 0) as any as S.Schema<GetProfileRequest>,
+  output: __S(313, __c39, 1) as any as S.Schema<UserProfileResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2863,8 +2879,8 @@ export const getRichMenu: API.OperationMethod<
   GetRichMenuError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(296, __c37, 0) as any as S.Schema<GetRichMenuRequest>,
-  output: __S(304, __c38, 0) as any as S.Schema<RichMenuResponse>,
+  input: __S(320, __c40, 0) as any as S.Schema<GetRichMenuRequest>,
+  output: __S(328, __c41, 0) as any as S.Schema<RichMenuResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2881,8 +2897,8 @@ export const getRichMenuAlias: API.OperationMethod<
   GetRichMenuAliasError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(312, __c39, 0) as any as S.Schema<GetRichMenuAliasRequest>,
-  output: __S(320, __c40, 0) as any as S.Schema<RichMenuAliasResponse>,
+  input: __S(336, __c42, 0) as any as S.Schema<GetRichMenuAliasRequest>,
+  output: __S(344, __c43, 0) as any as S.Schema<RichMenuAliasResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2899,8 +2915,8 @@ export const getRichMenuAliasList: API.OperationMethod<
   GetRichMenuAliasListError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(328, __c41, 0) as any as S.Schema<GetRichMenuAliasListRequest>,
-  output: __S(330, __c41, 2) as any as S.Schema<RichMenuAliasListResponse>,
+  input: __S(352, __c44, 0) as any as S.Schema<GetRichMenuAliasListRequest>,
+  output: __S(354, __c44, 2) as any as S.Schema<RichMenuAliasListResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2917,8 +2933,8 @@ export const getRichMenuBatchProgress: API.OperationMethod<
   GetRichMenuBatchProgressError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(336, __c42, 0) as any as S.Schema<GetRichMenuBatchProgressRequest>,
-  output: __S(337, __c42, 1) as any as S.Schema<RichMenuBatchProgressResponse>,
+  input: __S(360, __c45, 0) as any as S.Schema<GetRichMenuBatchProgressRequest>,
+  output: __S(361, __c45, 1) as any as S.Schema<RichMenuBatchProgressResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2935,8 +2951,8 @@ export const getRichMenuIdOfUser: API.OperationMethod<
   GetRichMenuIdOfUserError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(344, __c43, 0) as any as S.Schema<GetRichMenuIdOfUserRequest>,
-  output: __S(720, __c90, 0) as any as S.Schema<RichMenuIdResponse>,
+  input: __S(368, __c46, 0) as any as S.Schema<GetRichMenuIdOfUserRequest>,
+  output: __S(16, __c2, 0) as any as S.Schema<RichMenuIdResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2953,8 +2969,8 @@ export const getRichMenuImage: API.OperationMethod<
   GetRichMenuImageError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(352, __c44, 0) as any as S.Schema<GetRichMenuImageRequest>,
-  output: __S(184, __c23, 0) as any as S.Schema<GetRichMenuImageResponse>,
+  input: __S(376, __c47, 0) as any as S.Schema<GetRichMenuImageRequest>,
+  output: __S(208, __c26, 0) as any as S.Schema<GetRichMenuImageResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2971,8 +2987,8 @@ export const getRichMenuList: API.OperationMethod<
   GetRichMenuListError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(360, __c45, 0) as any as S.Schema<GetRichMenuListRequest>,
-  output: __S(362, __c45, 2) as any as S.Schema<RichMenuListResponse>,
+  input: __S(384, __c48, 0) as any as S.Schema<GetRichMenuListRequest>,
+  output: __S(386, __c48, 2) as any as S.Schema<RichMenuListResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -2989,8 +3005,8 @@ export const getRoomMemberCount: API.OperationMethod<
   GetRoomMemberCountError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(368, __c46, 0) as any as S.Schema<GetRoomMemberCountRequest>,
-  output: __S(104, __c13, 0) as any as S.Schema<RoomMemberCountResponse>,
+  input: __S(392, __c49, 0) as any as S.Schema<GetRoomMemberCountRequest>,
+  output: __S(128, __c16, 0) as any as S.Schema<RoomMemberCountResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -3007,8 +3023,8 @@ export const getRoomMemberProfile: API.OperationMethod<
   GetRoomMemberProfileError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(376, __c47, 0) as any as S.Schema<GetRoomMemberProfileRequest>,
-  output: __S(120, __c15, 0) as any as S.Schema<RoomUserProfileResponse>,
+  input: __S(400, __c50, 0) as any as S.Schema<GetRoomMemberProfileRequest>,
+  output: __S(144, __c18, 0) as any as S.Schema<RoomUserProfileResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -3027,8 +3043,8 @@ export const getRoomMembersIds: API.PaginatedOperationMethod<
   string
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(384, __c48, 0) as any as S.Schema<GetRoomMembersIdsRequest>,
-    output: __S(136, __c17, 0) as any as S.Schema<MembersIdsResponse>,
+    input: __S(408, __c51, 0) as any as S.Schema<GetRoomMembersIdsRequest>,
+    output: __S(160, __c20, 0) as any as S.Schema<MembersIdsResponse>,
     errors: [],
     serviceErrors: LineServiceErrors,
     protocol: LineProtocol,
@@ -3053,8 +3069,8 @@ export const getWebhookEndpoint: API.OperationMethod<
   GetWebhookEndpointError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(392, __c49, 0) as any as S.Schema<GetWebhookEndpointRequest>,
-  output: __S(393, __c49, 1) as any as S.Schema<GetWebhookEndpointResponse>,
+  input: __S(416, __c52, 0) as any as S.Schema<GetWebhookEndpointRequest>,
+  output: __S(417, __c52, 1) as any as S.Schema<GetWebhookEndpointResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -3090,7 +3106,7 @@ export const leaveGroup: API.OperationMethod<
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(432, __c54, 0) as any as S.Schema<LeaveGroupRequest>,
-  output: __S(512, __c64, 0) as any as S.Schema<LeaveGroupResponse>,
+  output: __S(624, __c78, 0) as any as S.Schema<LeaveGroupResponse>,
   errors: [BadRequest, NotFound],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -3108,7 +3124,7 @@ export const leaveRoom: API.OperationMethod<
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(440, __c55, 0) as any as S.Schema<LeaveRoomRequest>,
-  output: __S(512, __c64, 0) as any as S.Schema<LeaveRoomResponse>,
+  output: __S(624, __c78, 0) as any as S.Schema<LeaveRoomResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -3126,7 +3142,7 @@ export const linkRichMenuIdToUser: API.OperationMethod<
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(448, __c56, 0) as any as S.Schema<LinkRichMenuIdToUserRequest>,
-  output: __S(512, __c64, 0) as any as S.Schema<LinkRichMenuIdToUserResponse>,
+  output: __S(624, __c78, 0) as any as S.Schema<LinkRichMenuIdToUserResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -3144,7 +3160,7 @@ export const linkRichMenuIdToUsers: API.OperationMethod<
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(456, __c57, 0) as any as S.Schema<LinkRichMenuIdToUsersRequest>,
-  output: __S(512, __c64, 0) as any as S.Schema<LinkRichMenuIdToUsersResponse>,
+  output: __S(624, __c78, 0) as any as S.Schema<LinkRichMenuIdToUsersResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -3191,7 +3207,7 @@ export const markMessagesAsRead: API.OperationMethod<
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(473, __c59, 1) as any as S.Schema<MarkMessagesAsReadRequest>,
-  output: __S(512, __c64, 0) as any as S.Schema<MarkMessagesAsReadResponse>,
+  output: __S(624, __c78, 0) as any as S.Schema<MarkMessagesAsReadResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -3209,7 +3225,7 @@ export const markMessagesAsReadByToken: API.OperationMethod<
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(480, __c60, 0) as any as S.Schema<MarkMessagesAsReadByTokenRequest>,
-  output: __S(512, __c64, 0) as any as S.Schema<MarkMessagesAsReadByTokenResponse>,
+  output: __S(624, __c78, 0) as any as S.Schema<MarkMessagesAsReadByTokenResponse>,
   errors: [BadRequest],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -3218,7 +3234,7 @@ export const markMessagesAsReadByToken: API.OperationMethod<
   span: "MarkMessagesAsReadByToken",
 }));
 
-export type MulticastError = BadRequest | Forbidden | Conflict | LineOpError;
+export type MulticastError = BadRequest | Forbidden | Conflict | MonthlyLimitExceeded | LineOpError;
 /** An API that efficiently sends the same message to multiple user IDs. You can't send messages to group chats or multi-person chats. */
 export const multicast: API.OperationMethod<
   MulticastRequest,
@@ -3227,8 +3243,8 @@ export const multicast: API.OperationMethod<
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(488, __c61, 0) as any as S.Schema<MulticastRequest>,
-  output: __S(416, __c52, 0) as any as S.Schema<MulticastResponse2>,
-  errors: [BadRequest, Forbidden, Conflict],
+  output: __S(512, __c64, 0) as any as S.Schema<MulticastResponse2>,
+  errors: [BadRequest, Forbidden, Conflict, MonthlyLimitExceeded],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
   retry: Retry.Retry,
@@ -3236,7 +3252,12 @@ export const multicast: API.OperationMethod<
   span: "Multicast",
 }));
 
-export type NarrowcastError = BadRequest | Forbidden | Conflict | LineOpError;
+export type NarrowcastError =
+  | BadRequest
+  | Forbidden
+  | Conflict
+  | MonthlyLimitExceeded
+  | LineOpError;
 /** Send narrowcast message */
 export const narrowcast: API.OperationMethod<
   NarrowcastRequest,
@@ -3244,9 +3265,9 @@ export const narrowcast: API.OperationMethod<
   NarrowcastError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(498, __c62, 2) as any as S.Schema<NarrowcastRequest>,
-  output: __S(416, __c52, 0) as any as S.Schema<NarrowcastResponse2>,
-  errors: [BadRequest, Forbidden, Conflict],
+  input: __S(522, __c65, 2) as any as S.Schema<NarrowcastRequest>,
+  output: __S(512, __c64, 0) as any as S.Schema<NarrowcastResponse2>,
+  errors: [BadRequest, Forbidden, Conflict, MonthlyLimitExceeded],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
   retry: Retry.Retry,
@@ -3254,7 +3275,12 @@ export const narrowcast: API.OperationMethod<
   span: "Narrowcast",
 }));
 
-export type PushMessageError = BadRequest | Forbidden | Conflict | LineOpError;
+export type PushMessageError =
+  | BadRequest
+  | Forbidden
+  | Conflict
+  | MonthlyLimitExceeded
+  | LineOpError;
 /** Sends a message to a user, group chat, or multi-person chat at any time. */
 export const pushMessage: API.OperationMethod<
   PushMessageRequest,
@@ -3262,9 +3288,9 @@ export const pushMessage: API.OperationMethod<
   PushMessageError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(520, __c65, 0) as any as S.Schema<PushMessageRequest>,
-  output: __S(528, __c66, 0) as any as S.Schema<PushMessageResponse>,
-  errors: [BadRequest, Forbidden, Conflict],
+  input: __S(528, __c66, 0) as any as S.Schema<PushMessageRequest>,
+  output: __S(536, __c67, 0) as any as S.Schema<PushMessageResponse>,
+  errors: [BadRequest, Forbidden, Conflict, MonthlyLimitExceeded],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
   retry: Retry.Retry,
@@ -3280,8 +3306,8 @@ export const pushMessagesByPhone: API.OperationMethod<
   PushMessagesByPhoneError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(536, __c67, 0) as any as S.Schema<PushMessagesByPhoneRequest>,
-  output: __S(512, __c64, 0) as any as S.Schema<PushMessagesByPhoneResponse>,
+  input: __S(544, __c68, 0) as any as S.Schema<PushMessagesByPhoneRequest>,
+  output: __S(624, __c78, 0) as any as S.Schema<PushMessagesByPhoneResponse>,
   errors: [UnprocessableEntity],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -3298,8 +3324,8 @@ export const pushTemplatedMessagesByPhone: API.OperationMethod<
   PushTemplatedMessagesByPhoneError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(549, __c68, 5) as any as S.Schema<PushTemplatedMessagesByPhoneRequest>,
-  output: __S(512, __c64, 0) as any as S.Schema<PushTemplatedMessagesByPhoneResponse>,
+  input: __S(557, __c69, 5) as any as S.Schema<PushTemplatedMessagesByPhoneRequest>,
+  output: __S(624, __c78, 0) as any as S.Schema<PushTemplatedMessagesByPhoneResponse>,
   errors: [UnprocessableEntity],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -3316,8 +3342,8 @@ export const replyMessage: API.OperationMethod<
   ReplyMessageError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(552, __c69, 0) as any as S.Schema<ReplyMessageRequest>,
-  output: __S(528, __c66, 0) as any as S.Schema<ReplyMessageResponse>,
+  input: __S(560, __c70, 0) as any as S.Schema<ReplyMessageRequest>,
+  output: __S(536, __c67, 0) as any as S.Schema<ReplyMessageResponse>,
   errors: [BadRequest],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -3334,8 +3360,8 @@ export const richMenuBatch: API.OperationMethod<
   RichMenuBatchError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(560, __c70, 0) as any as S.Schema<RichMenuBatchRequest>,
-  output: __S(512, __c64, 0) as any as S.Schema<RichMenuBatchResponse>,
+  input: __S(568, __c71, 0) as any as S.Schema<RichMenuBatchRequest>,
+  output: __S(624, __c78, 0) as any as S.Schema<RichMenuBatchResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -3352,8 +3378,8 @@ export const setDefaultRichMenu: API.OperationMethod<
   SetDefaultRichMenuError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(576, __c72, 0) as any as S.Schema<SetDefaultRichMenuRequest>,
-  output: __S(512, __c64, 0) as any as S.Schema<SetDefaultRichMenuResponse>,
+  input: __S(584, __c73, 0) as any as S.Schema<SetDefaultRichMenuRequest>,
+  output: __S(624, __c78, 0) as any as S.Schema<SetDefaultRichMenuResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -3370,8 +3396,8 @@ export const setRichMenuImage: API.OperationMethod<
   SetRichMenuImageError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(584, __c73, 0) as any as S.Schema<SetRichMenuImageRequest>,
-  output: __S(512, __c64, 0) as any as S.Schema<SetRichMenuImageResponse>,
+  input: __S(592, __c74, 0) as any as S.Schema<SetRichMenuImageRequest>,
+  output: __S(624, __c78, 0) as any as S.Schema<SetRichMenuImageResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -3388,8 +3414,8 @@ export const setWebhookEndpoint: API.OperationMethod<
   SetWebhookEndpointError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(592, __c74, 0) as any as S.Schema<SetWebhookEndpointRequest>,
-  output: __S(512, __c64, 0) as any as S.Schema<SetWebhookEndpointResponse>,
+  input: __S(600, __c75, 0) as any as S.Schema<SetWebhookEndpointRequest>,
+  output: __S(624, __c78, 0) as any as S.Schema<SetWebhookEndpointResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -3406,8 +3432,8 @@ export const showLoadingAnimation: API.OperationMethod<
   ShowLoadingAnimationError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(600, __c75, 0) as any as S.Schema<ShowLoadingAnimationRequest>,
-  output: __S(416, __c52, 0) as any as S.Schema<ShowLoadingAnimationResponse2>,
+  input: __S(608, __c76, 0) as any as S.Schema<ShowLoadingAnimationRequest>,
+  output: __S(512, __c64, 0) as any as S.Schema<ShowLoadingAnimationResponse2>,
   errors: [BadRequest],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -3424,8 +3450,8 @@ export const testWebhookEndpoint: API.OperationMethod<
   TestWebhookEndpointError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(608, __c76, 0) as any as S.Schema<TestWebhookEndpointRequest>,
-  output: __S(609, __c76, 1) as any as S.Schema<TestWebhookEndpointResponse>,
+  input: __S(632, __c79, 0) as any as S.Schema<TestWebhookEndpointRequest>,
+  output: __S(633, __c79, 1) as any as S.Schema<TestWebhookEndpointResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -3442,8 +3468,8 @@ export const unlinkRichMenuIdFromUser: API.OperationMethod<
   UnlinkRichMenuIdFromUserError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(624, __c78, 0) as any as S.Schema<UnlinkRichMenuIdFromUserRequest>,
-  output: __S(512, __c64, 0) as any as S.Schema<UnlinkRichMenuIdFromUserResponse>,
+  input: __S(640, __c80, 0) as any as S.Schema<UnlinkRichMenuIdFromUserRequest>,
+  output: __S(624, __c78, 0) as any as S.Schema<UnlinkRichMenuIdFromUserResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -3460,8 +3486,8 @@ export const unlinkRichMenuIdFromUsers: API.OperationMethod<
   UnlinkRichMenuIdFromUsersError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(632, __c79, 0) as any as S.Schema<UnlinkRichMenuIdFromUsersRequest>,
-  output: __S(512, __c64, 0) as any as S.Schema<UnlinkRichMenuIdFromUsersResponse>,
+  input: __S(648, __c81, 0) as any as S.Schema<UnlinkRichMenuIdFromUsersRequest>,
+  output: __S(624, __c78, 0) as any as S.Schema<UnlinkRichMenuIdFromUsersResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -3478,8 +3504,8 @@ export const updateRichMenuAlias: API.OperationMethod<
   UpdateRichMenuAliasError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(640, __c80, 0) as any as S.Schema<UpdateRichMenuAliasRequest>,
-  output: __S(512, __c64, 0) as any as S.Schema<UpdateRichMenuAliasResponse>,
+  input: __S(656, __c82, 0) as any as S.Schema<UpdateRichMenuAliasRequest>,
+  output: __S(624, __c78, 0) as any as S.Schema<UpdateRichMenuAliasResponse>,
   errors: [BadRequest],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -3496,8 +3522,8 @@ export const validateBroadcast: API.OperationMethod<
   ValidateBroadcastError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(648, __c81, 0) as any as S.Schema<ValidateBroadcastRequest>,
-  output: __S(512, __c64, 0) as any as S.Schema<ValidateBroadcastResponse>,
+  input: __S(664, __c83, 0) as any as S.Schema<ValidateBroadcastRequest>,
+  output: __S(624, __c78, 0) as any as S.Schema<ValidateBroadcastResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -3514,8 +3540,8 @@ export const validateMulticast: API.OperationMethod<
   ValidateMulticastError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(656, __c82, 0) as any as S.Schema<ValidateMulticastRequest>,
-  output: __S(512, __c64, 0) as any as S.Schema<ValidateMulticastResponse>,
+  input: __S(672, __c84, 0) as any as S.Schema<ValidateMulticastRequest>,
+  output: __S(624, __c78, 0) as any as S.Schema<ValidateMulticastResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -3532,8 +3558,8 @@ export const validateNarrowcast: API.OperationMethod<
   ValidateNarrowcastError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(664, __c83, 0) as any as S.Schema<ValidateNarrowcastRequest>,
-  output: __S(512, __c64, 0) as any as S.Schema<ValidateNarrowcastResponse>,
+  input: __S(680, __c85, 0) as any as S.Schema<ValidateNarrowcastRequest>,
+  output: __S(624, __c78, 0) as any as S.Schema<ValidateNarrowcastResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -3550,8 +3576,8 @@ export const validatePush: API.OperationMethod<
   ValidatePushError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(672, __c84, 0) as any as S.Schema<ValidatePushRequest>,
-  output: __S(512, __c64, 0) as any as S.Schema<ValidatePushResponse>,
+  input: __S(688, __c86, 0) as any as S.Schema<ValidatePushRequest>,
+  output: __S(624, __c78, 0) as any as S.Schema<ValidatePushResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -3568,8 +3594,8 @@ export const validateReply: API.OperationMethod<
   ValidateReplyError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(680, __c85, 0) as any as S.Schema<ValidateReplyRequest>,
-  output: __S(512, __c64, 0) as any as S.Schema<ValidateReplyResponse>,
+  input: __S(696, __c87, 0) as any as S.Schema<ValidateReplyRequest>,
+  output: __S(624, __c78, 0) as any as S.Schema<ValidateReplyResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -3586,8 +3612,8 @@ export const validateRichMenuBatchRequest: API.OperationMethod<
   ValidateRichMenuBatchRequestError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(688, __c86, 0) as any as S.Schema<ValidateRichMenuBatchRequestRequest>,
-  output: __S(512, __c64, 0) as any as S.Schema<ValidateRichMenuBatchRequestResponse>,
+  input: __S(704, __c88, 0) as any as S.Schema<ValidateRichMenuBatchRequestRequest>,
+  output: __S(624, __c78, 0) as any as S.Schema<ValidateRichMenuBatchRequestResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -3604,8 +3630,8 @@ export const validateRichMenuObject: API.OperationMethod<
   ValidateRichMenuObjectError,
   LineOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(696, __c87, 0) as any as S.Schema<ValidateRichMenuObjectRequest>,
-  output: __S(512, __c64, 0) as any as S.Schema<ValidateRichMenuObjectResponse>,
+  input: __S(720, __c90, 0) as any as S.Schema<ValidateRichMenuObjectRequest>,
+  output: __S(624, __c78, 0) as any as S.Schema<ValidateRichMenuObjectResponse>,
   errors: [],
   serviceErrors: LineServiceErrors,
   protocol: LineProtocol,
@@ -3650,13 +3676,66 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          size: S.optional(__S(24, __c3, 0)),
+          selected: S.optional(S.Boolean),
+          name: S.optional(S.String),
+          chatBarText: S.optional(S.String),
+          areas: S.optional(__S(27, __c3, 3)),
+        }).pipe(T.Http({ method: "POST", uri: "/v2/bot/richmenu", code: 200 })),
+      ).annotate({ identifier: "CreateRichMenuRequest" });
+  }
+}
+function __c2(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          richMenuId: S.String,
+        }),
+      ).annotate({ identifier: "RichMenuIdResponse" });
+  }
+}
+function __c3(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          width: S.optional(S.Number),
+          height: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "RichMenuSize" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          x: S.optional(S.Number),
+          y: S.optional(S.Number),
+          width: S.optional(S.Number),
+          height: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "RichMenuBounds" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          bounds: S.optional(__S(25, __c3, 1)),
+          action: S.optional(S.Unknown),
+        }),
+      ).annotate({ identifier: "RichMenuArea" });
+    case 3:
+      return S.Array(__S(26, __c3, 2));
+  }
+}
+function __c4(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
           richMenuAliasId: S.String,
           richMenuId: S.String,
         }).pipe(T.Http({ method: "POST", uri: "/v2/bot/richmenu/alias", code: 200 })),
       ).annotate({ identifier: "CreateRichMenuAliasRequest" });
   }
 }
-function __c2(j: number): any {
+function __c5(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3666,7 +3745,7 @@ function __c2(j: number): any {
       ).annotate({ identifier: "DeleteRichMenuRequest" });
   }
 }
-function __c3(j: number): any {
+function __c6(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3678,7 +3757,7 @@ function __c3(j: number): any {
       ).annotate({ identifier: "DeleteRichMenuAliasRequest" });
   }
 }
-function __c4(j: number): any {
+function __c7(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3690,19 +3769,19 @@ function __c4(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          customAggregationUnits: __S(40, __c5, 0),
+          customAggregationUnits: __S(64, __c8, 0),
           next: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetAggregationUnitNameListResponse" });
   }
 }
-function __c5(j: number): any {
+function __c8(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.String);
   }
 }
-function __c6(j: number): any {
+function __c9(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3718,7 +3797,7 @@ function __c6(j: number): any {
       ).annotate({ identifier: "GetAggregationUnitUsageResponse" });
   }
 }
-function __c7(j: number): any {
+function __c10(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3738,7 +3817,7 @@ function __c7(j: number): any {
       ).annotate({ identifier: "BotInfoResponse" });
   }
 }
-function __c8(j: number): any {
+function __c11(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3771,7 +3850,7 @@ function __c8(j: number): any {
       ).annotate({ identifier: "CouponResponse" });
   }
 }
-function __c9(j: number): any {
+function __c12(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3779,7 +3858,7 @@ function __c9(j: number): any {
       ).annotate({ identifier: "GetDefaultRichMenuIdRequest" });
   }
 }
-function __c10(j: number): any {
+function __c13(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3790,18 +3869,18 @@ function __c10(j: number): any {
       ).annotate({ identifier: "GetFollowersRequest" });
   }
 }
-function __c11(j: number): any {
+function __c14(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          userIds: __S(40, __c5, 0),
+          userIds: __S(64, __c8, 0),
           next: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetFollowersResponse" });
   }
 }
-function __c12(j: number): any {
+function __c15(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3811,7 +3890,7 @@ function __c12(j: number): any {
       ).annotate({ identifier: "GetGroupMemberCountRequest" });
   }
 }
-function __c13(j: number): any {
+function __c16(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3821,7 +3900,7 @@ function __c13(j: number): any {
       ).annotate({ identifier: "GroupMemberCountResponse" });
   }
 }
-function __c14(j: number): any {
+function __c17(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3834,7 +3913,7 @@ function __c14(j: number): any {
       ).annotate({ identifier: "GetGroupMemberProfileRequest" });
   }
 }
-function __c15(j: number): any {
+function __c18(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3846,7 +3925,7 @@ function __c15(j: number): any {
       ).annotate({ identifier: "GroupUserProfileResponse" });
   }
 }
-function __c16(j: number): any {
+function __c19(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3857,18 +3936,18 @@ function __c16(j: number): any {
       ).annotate({ identifier: "GetGroupMembersIdsRequest" });
   }
 }
-function __c17(j: number): any {
+function __c20(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          memberIds: __S(40, __c5, 0),
+          memberIds: __S(64, __c8, 0),
           next: S.optional(S.String),
         }),
       ).annotate({ identifier: "MembersIdsResponse" });
   }
 }
-function __c18(j: number): any {
+function __c21(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3886,7 +3965,7 @@ function __c18(j: number): any {
       ).annotate({ identifier: "GroupSummaryResponse" });
   }
 }
-function __c19(j: number): any {
+function __c22(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3900,7 +3979,7 @@ function __c19(j: number): any {
       ).annotate({ identifier: "GetJoinedMembershipUsersRequest" });
   }
 }
-function __c20(j: number): any {
+function __c23(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3912,7 +3991,7 @@ function __c20(j: number): any {
           membershipId: S.Number,
           title: S.String,
           description: S.String,
-          benefits: __S(40, __c5, 0),
+          benefits: __S(64, __c8, 0),
           price: S.Number,
           currency: S.String,
           memberCount: S.Number,
@@ -3922,16 +4001,16 @@ function __c20(j: number): any {
         }),
       ).annotate({ identifier: "Membership" });
     case 2:
-      return S.Array(__S(161, __c20, 1));
+      return S.Array(__S(185, __c23, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          memberships: __S(162, __c20, 2),
+          memberships: __S(186, __c23, 2),
         }),
       ).annotate({ identifier: "MembershipListResponse" });
   }
 }
-function __c21(j: number): any {
+function __c24(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3947,7 +4026,7 @@ function __c21(j: number): any {
           membershipId: S.Number,
           title: S.String,
           description: S.String,
-          benefits: __S(40, __c5, 0),
+          benefits: __S(64, __c8, 0),
           price: S.Number,
           currency: S.String,
         }),
@@ -3964,21 +4043,21 @@ function __c21(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          membership: __S(169, __c21, 1),
-          user: __S(170, __c21, 2),
+          membership: __S(193, __c24, 1),
+          user: __S(194, __c24, 2),
         }),
       ).annotate({ identifier: "Subscription" });
     case 4:
-      return S.Array(__S(171, __c21, 3));
+      return S.Array(__S(195, __c24, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
-          subscriptions: __S(172, __c21, 4),
+          subscriptions: __S(196, __c24, 4),
         }),
       ).annotate({ identifier: "GetMembershipSubscriptionResponse" });
   }
 }
-function __c22(j: number): any {
+function __c25(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3995,7 +4074,7 @@ function __c22(j: number): any {
       ).annotate({ identifier: "GetMessageContentRequest" });
   }
 }
-function __c23(j: number): any {
+function __c26(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4006,7 +4085,7 @@ function __c23(j: number): any {
       ).annotate({ identifier: "GetMessageContentResponse" });
   }
 }
-function __c24(j: number): any {
+function __c27(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4023,7 +4102,7 @@ function __c24(j: number): any {
       ).annotate({ identifier: "GetMessageContentPreviewRequest" });
   }
 }
-function __c25(j: number): any {
+function __c28(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4046,7 +4125,7 @@ function __c25(j: number): any {
       ).annotate({ identifier: "GetMessageContentTranscodingResponse" });
   }
 }
-function __c26(j: number): any {
+function __c29(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4061,7 +4140,7 @@ function __c26(j: number): any {
       ).annotate({ identifier: "MessageQuotaResponse" });
   }
 }
-function __c27(j: number): any {
+function __c30(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4077,7 +4156,7 @@ function __c27(j: number): any {
       ).annotate({ identifier: "QuotaConsumptionResponse" });
   }
 }
-function __c28(j: number): any {
+function __c31(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4100,7 +4179,7 @@ function __c28(j: number): any {
       ).annotate({ identifier: "NarrowcastProgressResponse" });
   }
 }
-function __c29(j: number): any {
+function __c32(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4110,7 +4189,7 @@ function __c29(j: number): any {
       ).annotate({ identifier: "GetNumberOfSentBroadcastMessagesRequest" });
   }
 }
-function __c30(j: number): any {
+function __c33(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4121,7 +4200,7 @@ function __c30(j: number): any {
       ).annotate({ identifier: "NumberOfMessagesResponse" });
   }
 }
-function __c31(j: number): any {
+function __c34(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4131,7 +4210,7 @@ function __c31(j: number): any {
       ).annotate({ identifier: "GetNumberOfSentMulticastMessagesRequest" });
   }
 }
-function __c32(j: number): any {
+function __c35(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4141,7 +4220,7 @@ function __c32(j: number): any {
       ).annotate({ identifier: "GetNumberOfSentPushMessagesRequest" });
   }
 }
-function __c33(j: number): any {
+function __c36(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4151,7 +4230,7 @@ function __c33(j: number): any {
       ).annotate({ identifier: "GetNumberOfSentReplyMessagesRequest" });
   }
 }
-function __c34(j: number): any {
+function __c37(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4161,7 +4240,7 @@ function __c34(j: number): any {
       ).annotate({ identifier: "GetPNPMessageStatisticsRequest" });
   }
 }
-function __c35(j: number): any {
+function __c38(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4173,7 +4252,7 @@ function __c35(j: number): any {
       ).annotate({ identifier: "GetPNPTemplatedMessageStatisticsRequest" });
   }
 }
-function __c36(j: number): any {
+function __c39(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4193,7 +4272,7 @@ function __c36(j: number): any {
       ).annotate({ identifier: "UserProfileResponse" });
   }
 }
-function __c37(j: number): any {
+function __c40(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4203,22 +4282,22 @@ function __c37(j: number): any {
       ).annotate({ identifier: "GetRichMenuRequest" });
   }
 }
-function __c38(j: number): any {
+function __c41(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           richMenuId: S.String,
-          size: __S(728, __c91, 0),
+          size: __S(24, __c3, 0),
           selected: S.Boolean,
           name: S.String,
           chatBarText: S.String,
-          areas: __S(731, __c91, 3),
+          areas: __S(27, __c3, 3),
         }),
       ).annotate({ identifier: "RichMenuResponse" });
   }
 }
-function __c39(j: number): any {
+function __c42(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4230,7 +4309,7 @@ function __c39(j: number): any {
       ).annotate({ identifier: "GetRichMenuAliasRequest" });
   }
 }
-function __c40(j: number): any {
+function __c43(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4241,23 +4320,23 @@ function __c40(j: number): any {
       ).annotate({ identifier: "RichMenuAliasResponse" });
   }
 }
-function __c41(j: number): any {
+function __c44(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({}).pipe(T.Http({ method: "GET", uri: "/v2/bot/richmenu/alias/list", code: 200 })),
       ).annotate({ identifier: "GetRichMenuAliasListRequest" });
     case 1:
-      return S.Array(__S(320, __c40, 0));
+      return S.Array(__S(344, __c43, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          aliases: __S(329, __c41, 1),
+          aliases: __S(353, __c44, 1),
         }),
       ).annotate({ identifier: "RichMenuAliasListResponse" });
   }
 }
-function __c42(j: number): any {
+function __c45(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4275,7 +4354,7 @@ function __c42(j: number): any {
       ).annotate({ identifier: "RichMenuBatchProgressResponse" });
   }
 }
-function __c43(j: number): any {
+function __c46(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4285,7 +4364,7 @@ function __c43(j: number): any {
       ).annotate({ identifier: "GetRichMenuIdOfUserRequest" });
   }
 }
-function __c44(j: number): any {
+function __c47(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4302,23 +4381,23 @@ function __c44(j: number): any {
       ).annotate({ identifier: "GetRichMenuImageRequest" });
   }
 }
-function __c45(j: number): any {
+function __c48(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({}).pipe(T.Http({ method: "GET", uri: "/v2/bot/richmenu/list", code: 200 })),
       ).annotate({ identifier: "GetRichMenuListRequest" });
     case 1:
-      return S.Array(__S(304, __c38, 0));
+      return S.Array(__S(328, __c41, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          richmenus: __S(361, __c45, 1),
+          richmenus: __S(385, __c48, 1),
         }),
       ).annotate({ identifier: "RichMenuListResponse" });
   }
 }
-function __c46(j: number): any {
+function __c49(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4328,7 +4407,7 @@ function __c46(j: number): any {
       ).annotate({ identifier: "GetRoomMemberCountRequest" });
   }
 }
-function __c47(j: number): any {
+function __c50(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4339,7 +4418,7 @@ function __c47(j: number): any {
       ).annotate({ identifier: "GetRoomMemberProfileRequest" });
   }
 }
-function __c48(j: number): any {
+function __c51(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4350,7 +4429,7 @@ function __c48(j: number): any {
       ).annotate({ identifier: "GetRoomMembersIdsRequest" });
   }
 }
-function __c49(j: number): any {
+function __c52(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4365,34 +4444,6 @@ function __c49(j: number): any {
           active: S.Boolean,
         }),
       ).annotate({ identifier: "GetWebhookEndpointResponse" });
-  }
-}
-function __c50(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          xLineRetryKey: S.optional(
-            S.String.pipe(T.Header("X-Line-Retry-Key"), T.IdempotencyToken()),
-          ),
-          messages: __S(408, __c51, 0),
-          notificationDisabled: S.optional(S.Boolean),
-        }).pipe(T.Http({ method: "POST", uri: "/v2/bot/message/broadcast", code: 200 })),
-      ).annotate({ identifier: "BroadcastRequest" });
-  }
-}
-function __c51(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(S.Unknown);
-  }
-}
-function __c52(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() => S.Unknown.pipe(T.RawResponseRoot())).annotate({
-        identifier: "BroadcastResponse2",
-      });
   }
 }
 function __c53(j: number): any {
@@ -4450,7 +4501,7 @@ function __c57(j: number): any {
       return S.suspend(() =>
         S.Struct({
           richMenuId: S.String,
-          userIds: __S(40, __c5, 0),
+          userIds: __S(64, __c8, 0),
         }).pipe(T.Http({ method: "POST", uri: "/v2/bot/richmenu/bulk/link", code: 200 })),
       ).annotate({ identifier: "LinkRichMenuIdToUsersRequest" });
   }
@@ -4519,15 +4570,43 @@ function __c61(j: number): any {
           xLineRetryKey: S.optional(
             S.String.pipe(T.Header("X-Line-Retry-Key"), T.IdempotencyToken()),
           ),
-          messages: __S(408, __c51, 0),
-          to: __S(40, __c5, 0),
+          messages: __S(504, __c63, 0),
+          to: __S(64, __c8, 0),
           notificationDisabled: S.optional(S.Boolean),
-          customAggregationUnits: S.optional(__S(40, __c5, 0)),
+          customAggregationUnits: S.optional(__S(64, __c8, 0)),
         }).pipe(T.Http({ method: "POST", uri: "/v2/bot/message/multicast", code: 200 })),
       ).annotate({ identifier: "MulticastRequest" });
   }
 }
 function __c62(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          xLineRetryKey: S.optional(
+            S.String.pipe(T.Header("X-Line-Retry-Key"), T.IdempotencyToken()),
+          ),
+          messages: __S(504, __c63, 0),
+          notificationDisabled: S.optional(S.Boolean),
+        }).pipe(T.Http({ method: "POST", uri: "/v2/bot/message/broadcast", code: 200 })),
+      ).annotate({ identifier: "BroadcastRequest" });
+  }
+}
+function __c63(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(S.Unknown);
+  }
+}
+function __c64(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Unknown.pipe(T.RawResponseRoot())).annotate({
+        identifier: "BroadcastResponse2",
+      });
+  }
+}
+function __c65(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4549,34 +4628,16 @@ function __c62(j: number): any {
           xLineRetryKey: S.optional(
             S.String.pipe(T.Header("X-Line-Retry-Key"), T.IdempotencyToken()),
           ),
-          messages: __S(408, __c51, 0),
+          messages: __S(504, __c63, 0),
           recipient: S.optional(S.Unknown),
-          filter: S.optional(__S(496, __c62, 0)),
-          limit: S.optional(__S(497, __c62, 1)),
+          filter: S.optional(__S(520, __c65, 0)),
+          limit: S.optional(__S(521, __c65, 1)),
           notificationDisabled: S.optional(S.Boolean),
         }).pipe(T.Http({ method: "POST", uri: "/v2/bot/message/narrowcast", code: 200 })),
       ).annotate({ identifier: "NarrowcastRequest" });
   }
 }
-function __c63(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({}).pipe(
-          T.Http({ method: "DELETE", uri: "/v2/bot/user/all/richmenu", code: 200 }),
-        ),
-      ).annotate({ identifier: "CancelDefaultRichMenuRequest" });
-  }
-}
-function __c64(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() => S.Struct({})).annotate({
-        identifier: "CancelDefaultRichMenuResponse",
-      });
-  }
-}
-function __c65(j: number): any {
+function __c66(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4585,14 +4646,14 @@ function __c65(j: number): any {
             S.String.pipe(T.Header("X-Line-Retry-Key"), T.IdempotencyToken()),
           ),
           to: S.String,
-          messages: __S(408, __c51, 0),
+          messages: __S(504, __c63, 0),
           notificationDisabled: S.optional(S.Boolean),
-          customAggregationUnits: S.optional(__S(40, __c5, 0)),
+          customAggregationUnits: S.optional(__S(64, __c8, 0)),
         }).pipe(T.Http({ method: "POST", uri: "/v2/bot/message/push", code: 200 })),
       ).annotate({ identifier: "PushMessageRequest" });
   }
 }
-function __c66(j: number): any {
+function __c67(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4602,21 +4663,21 @@ function __c66(j: number): any {
       ).annotate({ identifier: "PushMessageResponse" });
   }
 }
-function __c67(j: number): any {
+function __c68(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           xLineDeliveryTag: S.optional(S.String.pipe(T.Header("X-Line-Delivery-Tag"))),
-          messages: __S(408, __c51, 0),
+          messages: __S(504, __c63, 0),
           to: S.String,
           notificationDisabled: S.optional(S.Boolean),
-          customAggregationUnits: S.optional(__S(40, __c5, 0)),
+          customAggregationUnits: S.optional(__S(64, __c8, 0)),
         }).pipe(T.Http({ method: "POST", uri: "/bot/pnp/push", code: 200 })),
       ).annotate({ identifier: "PushMessagesByPhoneRequest" });
   }
 }
-function __c68(j: number): any {
+function __c69(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4626,7 +4687,7 @@ function __c68(j: number): any {
         }),
       ).annotate({ identifier: "PnpTemplatedEmphasizedItem" });
     case 1:
-      return S.Array(__S(544, __c68, 0));
+      return S.Array(__S(552, __c69, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -4635,13 +4696,13 @@ function __c68(j: number): any {
         }),
       ).annotate({ identifier: "PnpTemplatedButton" });
     case 3:
-      return S.Array(__S(546, __c68, 2));
+      return S.Array(__S(554, __c69, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
-          emphasizedItem: S.optional(__S(544, __c68, 0)),
-          items: S.optional(__S(545, __c68, 1)),
-          buttons: S.optional(__S(547, __c68, 3)),
+          emphasizedItem: S.optional(__S(552, __c69, 0)),
+          items: S.optional(__S(553, __c69, 1)),
+          buttons: S.optional(__S(555, __c69, 3)),
         }),
       ).annotate({ identifier: "PnpTemplatedMessageBody" });
     case 5:
@@ -4650,22 +4711,10 @@ function __c68(j: number): any {
           xLineDeliveryTag: S.optional(S.String.pipe(T.Header("X-Line-Delivery-Tag"))),
           to: S.String,
           templateKey: S.String,
-          body: S.optional(__S(548, __c68, 4)),
-          customAggregationUnits: S.optional(__S(40, __c5, 0)),
+          body: S.optional(__S(556, __c69, 4)),
+          customAggregationUnits: S.optional(__S(64, __c8, 0)),
         }).pipe(T.Http({ method: "POST", uri: "/v2/bot/message/pnp/templated/push", code: 200 })),
       ).annotate({ identifier: "PushTemplatedMessagesByPhoneRequest" });
-  }
-}
-function __c69(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          replyToken: S.String.pipe(T.SensitiveValue({})),
-          messages: __S(408, __c51, 0),
-          notificationDisabled: S.optional(S.Boolean),
-        }).pipe(T.Http({ method: "POST", uri: "/v2/bot/message/reply", code: 200 })),
-      ).annotate({ identifier: "ReplyMessageRequest" });
   }
 }
 function __c70(j: number): any {
@@ -4673,19 +4722,31 @@ function __c70(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          operations: __S(568, __c71, 0),
-          resumeRequestKey: S.optional(S.String),
-        }).pipe(T.Http({ method: "POST", uri: "/v2/bot/richmenu/batch", code: 200 })),
-      ).annotate({ identifier: "RichMenuBatchRequest" });
+          replyToken: S.String.pipe(T.SensitiveValue({})),
+          messages: __S(504, __c63, 0),
+          notificationDisabled: S.optional(S.Boolean),
+        }).pipe(T.Http({ method: "POST", uri: "/v2/bot/message/reply", code: 200 })),
+      ).annotate({ identifier: "ReplyMessageRequest" });
   }
 }
 function __c71(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(S.Unknown);
+      return S.suspend(() =>
+        S.Struct({
+          operations: __S(576, __c72, 0),
+          resumeRequestKey: S.optional(S.String),
+        }).pipe(T.Http({ method: "POST", uri: "/v2/bot/richmenu/batch", code: 200 })),
+      ).annotate({ identifier: "RichMenuBatchRequest" });
   }
 }
 function __c72(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(S.Unknown);
+  }
+}
+function __c73(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4697,7 +4758,7 @@ function __c72(j: number): any {
       ).annotate({ identifier: "SetDefaultRichMenuRequest" });
   }
 }
-function __c73(j: number): any {
+function __c74(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4716,7 +4777,7 @@ function __c73(j: number): any {
       ).annotate({ identifier: "SetRichMenuImageRequest" });
   }
 }
-function __c74(j: number): any {
+function __c75(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4726,7 +4787,7 @@ function __c74(j: number): any {
       ).annotate({ identifier: "SetWebhookEndpointRequest" });
   }
 }
-function __c75(j: number): any {
+function __c76(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4737,7 +4798,25 @@ function __c75(j: number): any {
       ).annotate({ identifier: "ShowLoadingAnimationRequest" });
   }
 }
-function __c76(j: number): any {
+function __c77(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({}).pipe(
+          T.Http({ method: "DELETE", uri: "/v2/bot/user/all/richmenu", code: 200 }),
+        ),
+      ).annotate({ identifier: "CancelDefaultRichMenuRequest" });
+  }
+}
+function __c78(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({})).annotate({
+        identifier: "CancelDefaultRichMenuResponse",
+      });
+  }
+}
+function __c79(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4757,17 +4836,7 @@ function __c76(j: number): any {
       ).annotate({ identifier: "TestWebhookEndpointResponse" });
   }
 }
-function __c77(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          couponId: S.String.pipe(T.Label()),
-        }).pipe(T.Http({ method: "PUT", uri: "/v2/bot/coupon/{couponId}/close", code: 200 })),
-      ).annotate({ identifier: "CloseCouponRequest" });
-  }
-}
-function __c78(j: number): any {
+function __c80(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4777,17 +4846,17 @@ function __c78(j: number): any {
       ).annotate({ identifier: "UnlinkRichMenuIdFromUserRequest" });
   }
 }
-function __c79(j: number): any {
+function __c81(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          userIds: __S(40, __c5, 0),
+          userIds: __S(64, __c8, 0),
         }).pipe(T.Http({ method: "POST", uri: "/v2/bot/richmenu/bulk/unlink", code: 200 })),
       ).annotate({ identifier: "UnlinkRichMenuIdFromUsersRequest" });
   }
 }
-function __c80(j: number): any {
+function __c82(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4800,34 +4869,14 @@ function __c80(j: number): any {
       ).annotate({ identifier: "UpdateRichMenuAliasRequest" });
   }
 }
-function __c81(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          messages: __S(408, __c51, 0),
-        }).pipe(T.Http({ method: "POST", uri: "/v2/bot/message/validate/broadcast", code: 200 })),
-      ).annotate({ identifier: "ValidateBroadcastRequest" });
-  }
-}
-function __c82(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          messages: __S(408, __c51, 0),
-        }).pipe(T.Http({ method: "POST", uri: "/v2/bot/message/validate/multicast", code: 200 })),
-      ).annotate({ identifier: "ValidateMulticastRequest" });
-  }
-}
 function __c83(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          messages: __S(408, __c51, 0),
-        }).pipe(T.Http({ method: "POST", uri: "/v2/bot/message/validate/narrowcast", code: 200 })),
-      ).annotate({ identifier: "ValidateNarrowcastRequest" });
+          messages: __S(504, __c63, 0),
+        }).pipe(T.Http({ method: "POST", uri: "/v2/bot/message/validate/broadcast", code: 200 })),
+      ).annotate({ identifier: "ValidateBroadcastRequest" });
   }
 }
 function __c84(j: number): any {
@@ -4835,9 +4884,9 @@ function __c84(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          messages: __S(408, __c51, 0),
-        }).pipe(T.Http({ method: "POST", uri: "/v2/bot/message/validate/push", code: 200 })),
-      ).annotate({ identifier: "ValidatePushRequest" });
+          messages: __S(504, __c63, 0),
+        }).pipe(T.Http({ method: "POST", uri: "/v2/bot/message/validate/multicast", code: 200 })),
+      ).annotate({ identifier: "ValidateMulticastRequest" });
   }
 }
 function __c85(j: number): any {
@@ -4845,9 +4894,9 @@ function __c85(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          messages: __S(408, __c51, 0),
-        }).pipe(T.Http({ method: "POST", uri: "/v2/bot/message/validate/reply", code: 200 })),
-      ).annotate({ identifier: "ValidateReplyRequest" });
+          messages: __S(504, __c63, 0),
+        }).pipe(T.Http({ method: "POST", uri: "/v2/bot/message/validate/narrowcast", code: 200 })),
+      ).annotate({ identifier: "ValidateNarrowcastRequest" });
   }
 }
 function __c86(j: number): any {
@@ -4855,10 +4904,9 @@ function __c86(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          operations: __S(568, __c71, 0),
-          resumeRequestKey: S.optional(S.String),
-        }).pipe(T.Http({ method: "POST", uri: "/v2/bot/richmenu/validate/batch", code: 200 })),
-      ).annotate({ identifier: "ValidateRichMenuBatchRequestRequest" });
+          messages: __S(504, __c63, 0),
+        }).pipe(T.Http({ method: "POST", uri: "/v2/bot/message/validate/push", code: 200 })),
+      ).annotate({ identifier: "ValidatePushRequest" });
   }
 }
 function __c87(j: number): any {
@@ -4866,16 +4914,47 @@ function __c87(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          size: S.optional(__S(728, __c91, 0)),
+          messages: __S(504, __c63, 0),
+        }).pipe(T.Http({ method: "POST", uri: "/v2/bot/message/validate/reply", code: 200 })),
+      ).annotate({ identifier: "ValidateReplyRequest" });
+  }
+}
+function __c88(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          operations: __S(576, __c72, 0),
+          resumeRequestKey: S.optional(S.String),
+        }).pipe(T.Http({ method: "POST", uri: "/v2/bot/richmenu/validate/batch", code: 200 })),
+      ).annotate({ identifier: "ValidateRichMenuBatchRequestRequest" });
+  }
+}
+function __c89(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          couponId: S.String.pipe(T.Label()),
+        }).pipe(T.Http({ method: "PUT", uri: "/v2/bot/coupon/{couponId}/close", code: 200 })),
+      ).annotate({ identifier: "CloseCouponRequest" });
+  }
+}
+function __c90(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          size: S.optional(__S(24, __c3, 0)),
           selected: S.optional(S.Boolean),
           name: S.optional(S.String),
           chatBarText: S.optional(S.String),
-          areas: S.optional(__S(731, __c91, 3)),
+          areas: S.optional(__S(27, __c3, 3)),
         }).pipe(T.Http({ method: "POST", uri: "/v2/bot/richmenu/validate", code: 200 })),
       ).annotate({ identifier: "ValidateRichMenuObjectRequest" });
   }
 }
-function __c88(j: number): any {
+function __c91(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4901,59 +4980,6 @@ function __c88(j: number): any {
           couponId: S.String,
         }),
       ).annotate({ identifier: "CouponCreateResponse" });
-  }
-}
-function __c89(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          size: S.optional(__S(728, __c91, 0)),
-          selected: S.optional(S.Boolean),
-          name: S.optional(S.String),
-          chatBarText: S.optional(S.String),
-          areas: S.optional(__S(731, __c91, 3)),
-        }).pipe(T.Http({ method: "POST", uri: "/v2/bot/richmenu", code: 200 })),
-      ).annotate({ identifier: "CreateRichMenuRequest" });
-  }
-}
-function __c90(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          richMenuId: S.String,
-        }),
-      ).annotate({ identifier: "RichMenuIdResponse" });
-  }
-}
-function __c91(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          width: S.optional(S.Number),
-          height: S.optional(S.Number),
-        }),
-      ).annotate({ identifier: "RichMenuSize" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          x: S.optional(S.Number),
-          y: S.optional(S.Number),
-          width: S.optional(S.Number),
-          height: S.optional(S.Number),
-        }),
-      ).annotate({ identifier: "RichMenuBounds" });
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          bounds: S.optional(__S(729, __c91, 1)),
-          action: S.optional(S.Unknown),
-        }),
-      ).annotate({ identifier: "RichMenuArea" });
-    case 3:
-      return S.Array(__S(730, __c91, 2));
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.
